@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HackCell — AI Pentesting Agent</title>
+<meta name="description" content="HackCell — beginner-friendly AI pentesting agent. Plan a pentest, review code for vulnerabilities, explain a CVE. Authorised testing only.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="app">
+  <!-- ============ SIDEBAR ============ -->
+  <aside id="sidebar">
+    <div class="side-top">
+      <button id="sidebar-toggle" class="icon-btn" title="Close sidebar" aria-label="Close sidebar">&#9776;</button>
+      <div class="logo"><span class="logo-mark">H</span><span class="logo-name">HackCell</span><span class="logo-tag">preview</span></div>
+    </div>
+    <button id="new-chat-btn" class="new-chat">
+      <span class="plus">+</span> New chat
+    </button>
+    <nav class="side-section">
+      <h3>Projects</h3>
+      <button class="side-item project-item" data-project="v01">
+        <span class="side-ico">▣</span> HackCell v0.1 CLI
+      </button>
+    </nav>
+    <nav class="side-section side-recents">
+      <h3>Recents</h3>
+      <div id="recents-list"></div>
+      <p id="recents-empty" class="side-empty">No chats yet — start one below.</p>
+    </nav>
+    <div class="side-bottom">
+      <div id="status-pill" class="status-pill offline" title="Live AI answers need a free Groq key. The chat runs in offline mode with real data.">
+        <span class="dot"></span><span id="status-text">Offline mode</span>
+      </div>
+      <p class="side-note">Authorised testing only. Never scan a target you do not own or have written permission to test.</p>
+    </div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main id="main">
+    <header id="topbar">
+      <button id="sidebar-open" class="icon-btn" title="Open sidebar" aria-label="Open sidebar">&#9776;</button>
+      <div class="model-select-wrap">
+        <label for="model-select" class="sr-only">Model</label>
+        <select id="model-select">
+          <option value="gpt-oss-120b">GPT-OSS 120B</option>
+          <option value="gpt-oss-20b">GPT-OSS 20B</option>
+          <option value="qwen">Qwen 3 27B</option>
+        </select>
+        <span id="model-note" class="model-note">offline — needs Groq key</span>
+      </div>
+      <div class="top-actions">
+        <button id="theme-toggle" class="top-btn theme-toggle" title="Switch to light theme" aria-label="Switch to light theme">&#9728;</button>
+        <button class="top-btn" data-modal="cli">CLI Setup</button>
+        <button class="top-btn" data-modal="desktop">Desktop App</button>
+        <button class="top-btn top-btn-accent" data-modal="trial">Try 24h for $1</button>
+      </div>
+    </header>
+
+    <section id="chat-area">
+      <!-- Welcome screen (hidden once a chat starts) -->
+      <div id="welcome">
+        <h1>Welcome to HackCell</h1>
+        <p class="welcome-sub">A beginner-friendly AI pentesting agent. Plan a scoped test, check code for common flaws, or look up a real CVE — with real data, never invented results.</p>
+
+        <div id="composer" class="composer">
+          <textarea id="chat-input" rows="1" placeholder="How can HackCell help you today?" aria-label="Message HackCell"></textarea>
+          <div class="composer-foot">
+            <span class="composer-hint">Tip: paste a CVE ID like CVE-2024-21893, or code to review.</span>
+            <button id="send-btn" class="send-btn" title="Send" aria-label="Send">&#8593;</button>
+          </div>
+        </div>
+
+        <div class="entry-cards">
+          <button class="entry-card" data-entry="pentest">
+            <span class="card-ico">◎</span>
+            <span class="card-title">Plan a pentest</span>
+            <span class="card-desc">Scope, recon steps and a test checklist</span>
+          </button>
+          <button class="entry-card" data-entry="code">
+            <span class="card-ico">&lt;/&gt;</span>
+            <span class="card-title">Review code for vulnerabilities</span>
+            <span class="card-desc">Findings, severity and fixes</span>
+          </button>
+          <button class="entry-card" data-entry="cve">
+            <span class="card-ico">◈</span>
+            <span class="card-title">Explain a CVE</span>
+            <span class="card-desc">Impact, detection and remediation</span>
+          </button>
+        </div>
+        <p class="welcome-foot" id="welcome-foot">Offline mode: live AI answers need a free Groq key (not connected yet). The three entries above work now — the CVE lookup reads the live NVD database, the code check is a static pattern scan, and the pentest planner is methodology, not scan output.</p>
+      </div>
+
+      <!-- Chat thread -->
+      <div id="thread" class="hidden"></div>
+      <div id="thread-composer" class="composer thread-composer hidden">
+        <textarea id="chat-input-2" rows="1" placeholder="How can HackCell help you today?" aria-label="Message HackCell"></textarea>
+        <div class="composer-foot">
+          <span class="composer-hint">Enter to send · Shift+Enter for a new line</span>
+          <button id="send-btn-2" class="send-btn" title="Send" aria-label="Send">&#8593;</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div id="modal-backdrop" class="hidden">
+  <div class="modal" role="dialog" aria-modal="true">
+    <button id="modal-close" class="icon-btn modal-close" aria-label="Close">&times;</button>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
