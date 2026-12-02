@@ -1,10 +1,18 @@
 # Builds the HackCell desktop app for Windows + Linux on every push.
 # Artifacts: Windows NSIS installer (.exe), Linux .deb + .AppImage.
+#
+# On version tags (v*) the release job ALSO runs: it signs the bundles with
+# TAURI_SIGNING_PRIVATE_KEY (GitHub secrets) and publishes a GitHub Release
+# containing the signed bundles + latest.json, which is the update feed the
+# installed desktop apps check (see plugins.updater.endpoints in
+# src-tauri/tauri.conf.json). Create a tag only AFTER the updater code is on
+# main, or the published release will not include it.
 name: Build HackCell Desktop
 
 on:
   push:
     branches: [main]
+    tags: ['v*']
   workflow_dispatch:
 
 jobs:
@@ -42,6 +50,67 @@ jobs:
         uses: tauri-apps/tauri-action@v0
         with:
           projectPath: .
+          # No signing here: plain pushes must not depend on the signing
+          # secrets (they are only added before the first tag). The release
+          # job below signs the bundles it publishes.
+          args: --no-sign
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: src-tauri/target/release/bundle/
+          if-no-files-found: error
+
+  # Signed release for auto-update. Runs only on version tags (v*).
+  # The tag must be created after pushing the updater code to main.
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            artifact: hackcell-windows
+          - os: ubuntu-22.04
+            artifact: hackcell-linux
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt update
+          sudo apt install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf libssl-dev
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Build and publish release
+        uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        with:
+          projectPath: .
+          tagName: ${{ github.ref_name }}
+          releaseName: 'HackCell ${{ github.ref_name }}'
+          releaseBody: 'See the assets to download this version and install.'
+          releaseDraft: false
+          prerelease: false
+          uploadUpdaterJson: true
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4

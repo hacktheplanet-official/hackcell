@@ -260,9 +260,7 @@
       if (kind === 'cli') {
         openModal('<h2>CLI Setup</h2><p>The HackCell v0.1 CLI is the terminal build this chat is based on. Python 3.12, standard library only; the external tools are free.</p><pre>cd hackcell-v01\npython3 -m hackcell.cli check-tools\npython3 -m hackcell.cli scan scanme.nmap.org        # dry run, safe\npython3 -m hackcell.cli scan example.com            # refused: not allowlisted</pre><p><strong>Authorised testing only.</strong> Only targets listed in <code>allowlist.txt</code> may ever be scanned. The CLI refuses anything else before running a single tool.</p>');
       } else if (kind === 'desktop') {
-        openModal('<h2>Desktop App</h2><p>Not built yet. HackCell v0.1 is a CLI plus this web chat preview. A desktop app is on the roadmap — nothing to download right now, and this page will not pretend otherwise.</p>');
-      } else {
-        openModal('<h2>Try 24h for $1</h2><p>Billing is not set up yet — there is nothing to pay for. Everything in this preview is free while HackCell is in development: the pentest planner, the code pattern check, and the live CVE lookup all work now, no account and no card.</p>');
+        openModal('<h2>Desktop App</h2><p>You are using the HackCell desktop app. Windows and Linux downloads are on the <a href="https://github.com/hacktheplanet-official/hackcell/releases" target="_blank" rel="noopener">GitHub releases page</a>.</p>');
       }
     });
   });

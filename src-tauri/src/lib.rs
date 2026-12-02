@@ -334,11 +334,71 @@ fn run_scan(target: String, confirmed: bool, app: AppHandle) -> Result<String, S
     Ok(report)
 }
 
+/// Silent background update check (desktop only).
+///
+/// Runs once at startup in a background task. If an update is available the
+/// user is asked with a native dialog; on "Yes" the update is downloaded,
+/// installed and the app restarts. Every failure path (offline, no release
+/// published yet, bad signature, download error, user said No) fails
+/// silently — startup and the app itself are never affected.
+#[cfg(desktop)]
+fn check_for_updates(app: AppHandle) {
+    use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
+    use tauri_plugin_updater::UpdaterExt;
+
+    let _ = tauri::async_runtime::spawn(async move {
+        let Ok(updater) = app.updater() else {
+            return;
+        };
+        let Ok(Some(update)) = updater.check().await else {
+            return;
+        };
+        let version = update.version.clone();
+        let mut msg = format!(
+            "A new version of HackCell is available (v{version}).\n\nUpdate now? The app will download the update and restart to install it."
+        );
+        if let Some(notes) = update.body.as_deref().filter(|b| !b.trim().is_empty()) {
+            let short: String = notes.chars().take(300).collect();
+            msg = format!(
+                "A new version of HackCell is available (v{version}).\n\n{short}\n\nUpdate now? The app will download the update and restart to install it."
+            );
+        }
+        let app2 = app.clone();
+        app.dialog()
+            .message(msg)
+            .title("HackCell Update")
+            .buttons(MessageDialogButtons::YesNo)
+            .kind(MessageDialogKind::Info)
+            .show(move |confirmed| {
+                if !confirmed {
+                    return;
+                }
+                let _ = tauri::async_runtime::spawn(async move {
+                    if update
+                        .download_and_install(|_, _| {}, || {})
+                        .await
+                        .is_ok()
+                    {
+                        app2.restart();
+                    }
+                    // Install failed: stay silent. The user can retry next launch.
+                });
+            });
+    });
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![check_tools, run_scan])
+        .setup(|app| {
+            #[cfg(desktop)]
+            check_for_updates(app.handle().clone());
+            Ok(())
+        })
         .run(tauri::generate_context!())
         .expect("error while running HackCell");
 }

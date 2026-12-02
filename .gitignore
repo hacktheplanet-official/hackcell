@@ -4,3 +4,6 @@ src-tauri/target/
 *.log
 .DS_Store
 dist/
+# Tauri updater signing keys — never commit these
+*.key
+*.key.password

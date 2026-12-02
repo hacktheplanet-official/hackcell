@@ -1,1 +1,1 @@
-{}
+{"default":{"identifier":"default","description":"Capabilities for the HackCell desktop app.","local":true,"windows":["main"],"permissions":["core:default","opener:default","updater:default","dialog:default"]}}
