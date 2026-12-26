@@ -1,3 +1,5 @@
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 # HackCell Desktop — v0.1
 
 The HackCell AI pentesting agent as a desktop app (Tauri v2). Same
